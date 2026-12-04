@@ -1,0 +1,23 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mentor Ledger API</title>
+<style>body{font:16px/1.5 system-ui,sans-serif;max-width:46rem;margin:2rem auto;padding:0 1rem;color:#1b1f24}
+code,pre{background:#f3f4f6;border-radius:4px;padding:.1rem .3rem}pre{padding:.8rem;overflow:auto}
+h1{margin-bottom:0}small{color:#555}</style></head><body>
+<h1>Mentor Ledger API</h1>
+<small>Django REST-style backend: token auth, validation, pagination, idempotent submissions, tests. Demo data is per server instance and resets.</small>
+<h2>Try it</h2>
+<pre>curl -X POST $BASE/api/auth/register -d '{"username":"intern1","password":"longenough1"}'
+curl -X POST $BASE/api/assignments -H "Authorization: Bearer $TOKEN" \
+     -d '{"title":"Build a paginated endpoint","level":"medium","due":"2026-12-20"}'
+curl "$BASE/api/assignments?status=open&amp;limit=5" -H "Authorization: Bearer $TOKEN"
+curl -X POST $BASE/api/assignments/1/submissions -H "Authorization: Bearer $TOKEN" \
+     -H "Idempotency-Key: abc" -d '{"repo_url":"https://github.com/me/repo"}'</pre>
+<h2>Endpoints</h2>
+<ul><li><code>POST /api/auth/register</code>, <code>POST /api/auth/login</code></li>
+<li><code>GET|POST /api/assignments</code> (filters: status, level; limit, offset)</li>
+<li><code>GET|PATCH|DELETE /api/assignments/&lt;id&gt;</code></li>
+<li><code>POST /api/assignments/&lt;id&gt;/submissions</code> (Idempotency-Key header)</li>
+<li><code>GET /api/stats</code>, <code>GET /api/health</code></li></ul>
+<h2>Live check</h2><p><button id="b">Call /api/health</button> <code id="o"></code></p>
+<script>document.getElementById('b').onclick=async()=>{const r=await fetch('/api/health');document.getElementById('o').textContent=JSON.stringify(await r.json())}</script>
+</body></html>
